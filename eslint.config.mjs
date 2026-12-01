@@ -1,10 +1,13 @@
-{ ignores: ["eslint.config.mjs"] }
 import js from "@eslint/js";
 import globals from "globals";
 
 export default [
+  {
+    ignores: ["node_modules/**", "eslint.config.mjs"],
+  },
   js.configs.recommended,
   {
+    files: ["index.js", "src/**/*.js", "tests/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "commonjs",
@@ -13,7 +16,21 @@ export default [
       },
     },
     rules: {
-      "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }]
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    files: ["frontend/js/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: {
+        ...globals.browser,
+        bootstrap: "readonly",
+      },
+    },
+    rules: {
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
 ];
