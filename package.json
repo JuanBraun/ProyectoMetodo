@@ -8,6 +8,7 @@
         "start": "node index.js",
         "lint": "eslint src/",
         "test": "node --test",
+        "test:e2e": "node --test tests/api.e2e.test.js",
         "check": "npm run lint && npm test"
     },
     "keywords": [],

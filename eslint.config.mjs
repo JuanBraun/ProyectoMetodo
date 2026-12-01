@@ -1,8 +1,8 @@
-{ ignores: ["eslint.config.mjs"] }
 import js from "@eslint/js";
 import globals from "globals";
 
 export default [
+  { ignores: ["eslint.config.mjs", "node_modules/**"] },
   js.configs.recommended,
   {
     languageOptions: {
@@ -13,7 +13,7 @@ export default [
       },
     },
     rules: {
-      "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }]
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
 ];
