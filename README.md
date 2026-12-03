@@ -1,6 +1,6 @@
 # ProyectoMetodología - Sistema de Manejo de Inventario
 
-### Taller III - Calidad y preparación
+## Taller III - Calidad y preparación
 
 **Integrantes:**
 
@@ -71,6 +71,10 @@ El sistema resuelve las discrepancias de stock físico y los tiempos excesivos d
 
 ## Instalación y Reproducibilidad
 
+### Prerrequisitos
+- **Node.js** v20 o superior y **npm**.
+- **MySQL** (o MariaDB) instalado y en ejecución local, con un usuario que posea permisos para crear bases de datos y tablas.
+
 Seguir estos pasos para clonar y ejecutar el entorno localmente desde cero:
 
 ### 1. Clonar el repositorio
@@ -78,7 +82,7 @@ Seguir estos pasos para clonar y ejecutar el entorno localmente desde cero:
 ```bash
 git clone https://github.com/JuanBraun/ProyectoMetodo.git
 cd ProyectoMetodo
-code .
+
 ```
 
 ### 2. Configurar el entorno e instalar dependencias
@@ -88,18 +92,7 @@ npm install
 cp .env.example .env
 ```
 
-Configura las credenciales de conexión a MySQL en tu archivo `.env`:
-
-```env
-PORT=3000
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=tu_contraseña
-DB_NAME=inventario_db
-```
-
-### 3. Inicializar la base de datos (ejecutar una única vez)
+## 3. Inicializar la base de datos (ejecutar una única vez)
 
 Antes de levantar el servidor por primera vez, ejecutá el script independiente para crear la base de datos `inventario_db` y sus tablas:
 
@@ -107,7 +100,7 @@ Antes de levantar el servidor por primera vez, ejecutá el script independiente 
 npm run init-db
 ```
 
-*(Este comando se corre una sola vez en el entorno. En ejecuciones posteriores del sistema se reutiliza siempre la misma base de datos para conservar los registros persistidos).*
+**(Este comando se corre una sola vez en el entorno. En ejecuciones posteriores del sistema se reutiliza siempre la misma base de datos para conservar los registros persistidos).**
 
 ### 4. Ejecutar la aplicación
 
@@ -119,6 +112,15 @@ npm start
 
 El servidor verificará la conexión con la base de datos existente y quedará escuchando en `http://localhost:3000`.
 
+### 5. Asegurar la calidad del codigo
+
+Pruebas unitarias y E2E (esta última requiere MySQL activo e inicializado)
+
+```bash
+npm run check (linter+pruebas-unitarias)
+npm test (pruebas-unitarias-aisladas)
+npm run test:e2e (pruebas-E2E)
+```
 ---
 
 ## Decisiones de Diseño y Trabajo Colaborativo
@@ -126,4 +128,5 @@ El servidor verificará la conexión con la base de datos existente y quedará e
 - **Uso de Ramas (Git):** El trabajo en ramas secundarias permite desarrollar y probar cambios de forma aislada sin romper el código funcional del resto del equipo, asegurando que a `main` solo ingresen funcionalidades revisadas mediante Pull Requests.
 - **Ignorado de Archivos (`.gitignore`):** El archivo `.gitignore` fue configurado para evitar subir archivos sensibles (`.env`) o carpetas pesadas (`node_modules`) al repositorio público.
 - **Separación de Inicialización y Arranque:** La creación del esquema de base de datos (`npm run init-db`) está desacoplada del arranque del servidor (`npm start`) para garantizar la persistencia de los datos y evitar re-ejecutar scripts DDL en cada inicio.
+
 - **Arquitectura:** Se aplicó separación de responsabilidades en capas (Rutas, Controladores, Servicios, Repositorios), patrón _Observer_ para desacoplar el envío de alertas de stock e inyección de dependencias para facilitar testing.
