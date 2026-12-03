@@ -11,7 +11,7 @@ El análisis se centró en el flujo completo de la aplicación, abarcando las si
 * **Capa de Servicios y Negocio:** `src/services/productoService.js` (orquestación de la lógica transaccional).
 * **Validación de Reglas:** `src/services/stockValidator.js` (validación estricta de umbrales de stock).
 * **Patrón de Comportamiento:** `src/services/observers/stockAlertObserver.js` (emisión desacoplada de alertas de stock crítico).
-* **Capa de Datos/Persistencia:** `src/repositorios/repositorios.js` (abstracción del almacenamiento).
+* **Capa de Datos/Persistencia:** `src/repositorios/productoRepository.js` (abstracción del almacenamiento).
 
 ---
 
@@ -66,3 +66,11 @@ Se evaluaron tres opciones de diseño para resolver la emisión de alertas de st
 
   * **Decisión:** Se eligió la **alternativa 2** para proteger los datos persistidos y dejar el arranque del servidor limpio y predecible.
   * **Trade-offs:** Requiere recordar ejecutar `npm run init-db` la primera vez antes de usar `npm start`, a cambio de evitar sobreescrituras o fallos en arranques posteriores.
+
+- **Unificación de Contratos de Validación (`stock_max`) y Estrategia de Pruebas (`npm run check` vs `npm run test:e2e`)**
+  - **Contexto:** Existía una discrepancia de nombres entre el servicio (`stock_max`) y el validador (`stock_maximo`) que permitía registrar productos superando el stock máximo. Además, se requería validar tanto reglas de negocio en aislamiento como el flujo HTTP real contra MySQL sin acoplar el pipeline rápido de calidad (`npm run check`) a una base de datos externa.
+  - **Alternativas:**
+    1. Mantener únicamente pruebas unitarias en memoria y corregir solo el nombre del campo en el servicio.
+    2. Unificar la normalización del contrato en `StockValidator` y `ProductoService` (soportando `stock_max` y validando tipos numéricos antes de consultar la base de datos) y dividir las pruebas en dos suites: unitarias aisladas con mocks (`npm test`, incluidas en `npm run check`) y pruebas de extremo a extremo contra la API y MySQL real (`npm run test:e2e`).
+  - **Decisión:** Se eligió la **alternativa 2** para garantizar consistencia entre capas, evitar regresiones en la integración HTTP/SQL y mantener `npm run check` ejecutable de forma rápida y determinista en cualquier entorno de CI.
+  - **Trade-offs:** Implica mantener dos comandos de prueba separados y asegurar una base MySQL activa antes de correr `npm run test:e2e`, a cambio de obtener cobertura real de punta a punta sin sacrificar la velocidad ni el aislamiento de las verificaciones automáticas base.

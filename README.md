@@ -71,6 +71,10 @@ El sistema resuelve las discrepancias de stock físico y los tiempos excesivos d
 
 ## Instalación y Reproducibilidad
 
+### Prerrequisitos
+- **Node.js** v20 o superior y **npm**.
+- **MySQL** (o MariaDB) instalado y en ejecución local, con un usuario que posea permisos para crear bases de datos y tablas.
+
 Seguir estos pasos para clonar y ejecutar el entorno localmente desde cero:
 
 ### 1. Clonar el repositorio
@@ -108,6 +112,15 @@ npm start
 
 El servidor verificará la conexión con la base de datos existente y quedará escuchando en `http://localhost:3000`.
 
+### 5. Asegurar la calidad del codigo
+
+Pruebas unitarias y E2E (esta última requiere MySQL activo e inicializado)
+
+```bash
+npm run check (linter+pruebas-unitarias)
+npm test (pruebas-unitarias-aisladas)
+npm run test:e2e (pruebas-E2E)
+```
 ---
 
 ## Decisiones de Diseño y Trabajo Colaborativo
