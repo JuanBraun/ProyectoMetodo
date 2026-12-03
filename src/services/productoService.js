@@ -33,52 +33,8 @@ class ProductoService {
     }
 
     async crearProducto(datosProducto) {
-        console.log("JSON CRUDO RECIBIDO EN SERVICIO:", JSON.stringify(datosProducto, null, 2));
         let ubicacionId = datosProducto.ubicacion_id || null;
 
-        if (datosProducto.pasillo && datosProducto.estante && datosProducto.nivel) {
-            try {
-                const nuevaUbicacion = await ubicacionService.crearUbicacion({
-                    pasillo: datosProducto.pasillo,
-                    estante: datosProducto.estante,
-                    nivel: datosProducto.nivel,
-                    descripcion: datosProducto.descripcion_ubicacion || ""
-                });
-                console.log(" Ubicación creada exitosamente:", nuevaUbicacion);
-                ubicacionId = nuevaUbicacion.id;
-            } catch (err) {
-                console.error(" Error interno al crear la ubicación:", err.message);
-                throw err;
-            }
-        } else {
-            console.log(" No entró al IF de ubicación. Los valores recibidos fueron:", {
-                pasillo: datosProducto.pasillo,
-                estante: datosProducto.estante,
-                nivel: datosProducto.nivel
-            });
-        }
-
-        const codigoGenerado = await this.repository.obtenerSiguienteCodigoBarras();
-
-        const productoNormalizado = {
-            ...datosProducto,
-            codigo_barras: codigoGenerado,
-            stock_max: datosProducto.stock_maximo || datosProducto.stock_max,
-            ubicacion_id: ubicacionId
-        };
-
-        stockValidator.validarStockInicial(productoNormalizado);
-        const nuevoProducto = await this.repository.crear(productoNormalizado);
-        this.notificarObservers(nuevoProducto);
-        return nuevoProducto;
-    }
-
-    async actualizarProducto(id, datosProducto) {
-        await this.obtenerProducto(id);
-
-        const productoActual = await this.obtenerProducto(id);
-
-        let ubicacionId = datosProducto.ubicacion_id || null;
         if (datosProducto.pasillo && datosProducto.estante && datosProducto.nivel) {
             const nuevaUbicacion = await ubicacionService.crearUbicacion({
                 pasillo: datosProducto.pasillo,
@@ -89,10 +45,46 @@ class ProductoService {
             ubicacionId = nuevaUbicacion.id;
         }
 
+        const stockMaxNormalizado = datosProducto.stock_max ?? datosProducto.stock_maximo;
+
         const productoNormalizado = {
             ...datosProducto,
+            stock_max: stockMaxNormalizado,
+            ubicacion_id: ubicacionId
+        };
+
+        stockValidator.validarStockInicial(productoNormalizado);
+
+        const codigoGenerado = await this.repository.obtenerSiguienteCodigoBarras();
+        productoNormalizado.codigo_barras = codigoGenerado;
+
+        const nuevoProducto = await this.repository.crear(productoNormalizado);
+        this.notificarObservers(nuevoProducto);
+        return nuevoProducto;
+    }
+
+    async actualizarProducto(id, datosProducto) {
+        const productoActual = await this.obtenerProducto(id);
+
+        let ubicacionId = datosProducto.ubicacion_id ?? productoActual.ubicacion_id ?? null;
+        if (datosProducto.pasillo && datosProducto.estante && datosProducto.nivel) {
+            const nuevaUbicacion = await ubicacionService.crearUbicacion({
+                pasillo: datosProducto.pasillo,
+                estante: datosProducto.estante,
+                nivel: datosProducto.nivel,
+                descripcion: datosProducto.descripcion_ubicacion || ""
+            });
+            ubicacionId = nuevaUbicacion.id;
+        }
+
+        const stockMaxNormalizado =
+            datosProducto.stock_max ?? datosProducto.stock_maximo ?? productoActual.stock_max;
+
+        const productoNormalizado = {
+            ...productoActual,
+            ...datosProducto,
             codigo_barras: productoActual.codigo_barras,
-            stock_max: datosProducto.stock_maximo || datosProducto.stock_max,
+            stock_max: stockMaxNormalizado,
             ubicacion_id: ubicacionId
         };
 

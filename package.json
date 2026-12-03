@@ -6,8 +6,9 @@
     "scripts": {
         "init-db": "node src/config/initDb.js",
         "start": "node index.js",
-        "lint": "eslint src/",
+        "lint": "eslint .",
         "test": "node --test",
+        "test:e2e": "node --test tests/api.e2e.test.js",
         "check": "npm run lint && npm test"
     },
     "keywords": [],
